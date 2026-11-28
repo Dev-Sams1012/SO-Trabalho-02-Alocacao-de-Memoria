@@ -6,7 +6,7 @@ alloc 6 first
 freeid 1
 # Buracos: @0 +6 e @18 +2 (livre total 8 B, maior buraco 6 B).
 alloc 7 first
-# Esperado: Erro: sem espaço contíguo para 7 bytes (livre total: 8, maior buraco: 6)
+# Esperado:   sem espaço contíguo para 7 bytes (livre total: 8, maior buraco: 6)
 # Há 8 B livres, mas não contíguos: fragmentação externa.
 freeid 7
 # Esperado: erro, id inexistente.
