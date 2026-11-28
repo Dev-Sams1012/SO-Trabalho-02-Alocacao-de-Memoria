@@ -14,7 +14,7 @@
 //
 // A estratégia NÃO guarda o ponteiro: ela só o lê de estado.ponteiro_next_fit.
 // Quem o atualiza é o GerenciadorMemoria, depois de uma alocação bem-sucedida.
-ResultadoBusca NextFit::buscar(const EstadoMemoria& estado,
+ResultadoBusca NextFit::buscar(const EstadoMemoria &estado,
                                std::size_t tamanho) const {
   ResultadoBusca resultado;
 
@@ -26,7 +26,7 @@ ResultadoBusca NextFit::buscar(const EstadoMemoria& estado,
   // começa direto pelo início, que é o "volta ao endereço 0" da regra 2.
   std::size_t p = 0;
   while (p < n) {
-    const BlocoMemoria& buraco = estado.blocos[buracos[p]];
+    const BlocoMemoria &buraco = estado.blocos[buracos[p]];
     if (buraco.inicio + buraco.tamanho > estado.ponteiro_next_fit) {
       break;
     }
@@ -38,9 +38,9 @@ ResultadoBusca NextFit::buscar(const EstadoMemoria& estado,
   for (std::size_t k = 0; k < n; ++k) {
     const std::size_t posicao = (p + k) % n;
     const std::size_t indice_bloco = buracos[posicao];
-    
+
     resultado.examinados.push_back(indice_bloco);
-    
+
     if (cabe(estado.blocos[indice_bloco], tamanho)) {
       resultado.escolhido = indice_bloco;
       break;
