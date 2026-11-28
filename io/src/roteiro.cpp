@@ -28,13 +28,13 @@ carregar_roteiro(const std::filesystem::path &caminho) {
   std::error_code erro;
   if (std::filesystem::exists(caminho, erro) &&
       !std::filesystem::is_regular_file(caminho, erro)) {
-    return std::unexpected("Erro: '" + caminho.string() +
+    return std::unexpected("'" + caminho.string() +
                            "' não é um arquivo de roteiro válido");
   }
 
   std::ifstream arquivo(caminho);
   if (!arquivo) {
-    return std::unexpected("Erro: não foi possível abrir o roteiro '" +
+    return std::unexpected("não foi possível abrir o roteiro '" +
                            caminho.string() + "'");
   }
 
@@ -69,7 +69,7 @@ carregar_roteiro(const std::filesystem::path &caminho) {
   // O laço termina normalmente no fim do arquivo (eofbit). Já o badbit indica
   // erro de leitura: o roteiro estaria incompleto, então não pode ser usado.
   if (arquivo.bad()) {
-    return std::unexpected("Erro: falha de leitura no roteiro '" +
+    return std::unexpected("falha de leitura no roteiro '" +
                            caminho.string() + "' (linha " +
                            std::to_string(numero + 1) + ")");
   }

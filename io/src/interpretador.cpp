@@ -46,17 +46,17 @@ ler_inteiro(std::string_view texto, const std::string &nome, bool positivo) {
   const auto [ptr, erro] = std::from_chars(texto.data(), fim, valor);
 
   if (erro == std::errc::result_out_of_range) {
-    return std::unexpected("Erro: " + nome + " muito grande: '" +
-                           std::string(texto) + "'");
+    return std::unexpected(nome + " muito grande: '" + std::string(texto) +
+                           "'");
   }
   // ptr != fim pega lixo no fim do número, como "10abc".
   if (erro != std::errc{} || ptr != fim) {
-    return std::unexpected("Erro: " + nome + " inválido: '" +
-                           std::string(texto) + "' (use um inteiro " +
+    return std::unexpected(nome + " inválido: '" + std::string(texto) +
+                           "' (use um inteiro " +
                            (positivo ? "positivo" : "não negativo") + ")");
   }
   if (positivo && valor == 0) {
-    return std::unexpected("Erro: " + nome + " deve ser maior que zero");
+    return std::unexpected(nome + " deve ser maior que zero");
   }
   return valor;
 }
@@ -71,8 +71,7 @@ std::expected<FitAlg, std::string> ler_algoritmo(std::string_view texto) {
     return FitAlg::WORST;
   if (nome == "next")
     return FitAlg::NEXT;
-  return std::unexpected("Erro: algoritmo desconhecido: '" +
-                         std::string(texto) +
+  return std::unexpected("  algoritmo desconhecido: '" + std::string(texto) +
                          "' (use first, best, worst ou next)");
 }
 
@@ -84,12 +83,12 @@ std::expected<Option, std::string> ler_opcao(std::string_view texto) {
     return Option::END;
   if (nome == "opt")
     return Option::OPT;
-  return std::unexpected("Erro: opção de defrag desconhecida: '" +
+  return std::unexpected("  opção de defrag desconhecida: '" +
                          std::string(texto) + "' (use init, end ou opt)");
 }
 
 std::unexpected<std::string> uso(const std::string &sintaxe) {
-  return std::unexpected("Erro: uso: " + sintaxe);
+  return std::unexpected("  uso: " + sintaxe);
 }
 
 std::string_view aparar(std::string_view texto) {
@@ -108,7 +107,7 @@ bool linha_ignoravel(std::string_view linha) {
 std::expected<Comando, std::string> interpretar_linha(std::string_view linha) {
   const std::vector<std::string_view> partes = dividir(linha);
   if (partes.empty()) {
-    return std::unexpected("Erro: comando vazio");
+    return std::unexpected("  comando vazio");
   }
 
   const std::string nome = minusculas(partes[0]);
@@ -170,6 +169,6 @@ std::expected<Comando, std::string> interpretar_linha(std::string_view linha) {
     return ComandoStats{};
   }
 
-  return std::unexpected("Erro: comando desconhecido: '" +
-                         std::string(partes[0]) + "'");
+  return std::unexpected("  comando desconhecido: '" + std::string(partes[0]) +
+                         "'");
 }
