@@ -4,7 +4,7 @@
 
 // First Fit: percorre os buracos em ordem crescente de endereço e usa o
 // primeiro em que o pedido cabe. A busca para nele.
-ResultadoBusca FirstFit::buscar(const EstadoMemoria& estado,
+ResultadoBusca FirstFit::buscar(const EstadoMemoria &estado,
                                 std::size_t tamanho) const {
   ResultadoBusca resultado;
 

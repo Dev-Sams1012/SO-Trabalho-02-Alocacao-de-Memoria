@@ -4,6 +4,6 @@
 
 class WorstFit final : public IEstrategiaAlocacao {
 public:
-  ResultadoBusca buscar(const EstadoMemoria& estado,
+  ResultadoBusca buscar(const EstadoMemoria &estado,
                         std::size_t tamanho) const override;
 };
