@@ -10,6 +10,7 @@
 #include <sstream>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 GerenciadorMemoria::GerenciadorMemoria(FabricaEstrategia fabrica)
     : fabrica_(std::move(fabrica)) {}
@@ -287,6 +288,147 @@ GerenciadorMemoria::alloc(std::size_t tamanho, FitAlg algoritmo) {
   resultado.id = novo_bloco.id;
   resultado.inicio = novo_bloco.inicio;
   resultado.tamanho = novo_bloco.tamanho;
+
+  return resultado;
+}
+
+// Posições possíveis dos blocos:
+// - colado_inicio: todos juntos no começo (END).
+// - colado_fim: todos juntos no final (INIT).
+struct PosicoesExtremas {
+  std::vector<std::size_t> colado_inicio;
+  std::vector<std::size_t> colado_fim;
+};
+
+PosicoesExtremas calcular_posicoes(const std::vector<BlocoMemoria> &alocados,
+                                   std::size_t memoria_livre) {
+  PosicoesExtremas posicoes;
+  posicoes.colado_inicio.reserve(alocados.size());
+  posicoes.colado_fim.reserve(alocados.size());
+
+  std::size_t acumulado = 0;
+  for (const BlocoMemoria &bloco : alocados) {
+    posicoes.colado_inicio.emplace_back(acumulado);
+    posicoes.colado_fim.emplace_back(memoria_livre + acumulado);
+    acumulado += bloco.tamanho;
+  }
+
+  return posicoes;
+}
+
+// Calcula quantos bytes seriam deslocados em cada divisão do OPT.
+std::vector<std::size_t>
+custos_por_divisao(const std::vector<BlocoMemoria> &alocados,
+                   const PosicoesExtremas &posicoes) {
+  const std::size_t m = alocados.size();
+
+  // Custo dos blocos colados no início.
+  std::vector<std::size_t> custo_prefixo(m + 1, 0);
+  for (std::size_t i = 0; i < m; ++i) {
+    const bool move = posicoes.colado_inicio[i] != alocados[i].inicio;
+    custo_prefixo[i + 1] = custo_prefixo[i] + (move ? alocados[i].tamanho : 0);
+  }
+
+  // Custo dos blocos colados no fim.
+  std::vector<std::size_t> custo_sufixo(m + 1, 0);
+  for (std::size_t i = m; i-- > 0;) {
+    const bool move = posicoes.colado_fim[i] != alocados[i].inicio;
+    custo_sufixo[i] = custo_sufixo[i + 1] + (move ? alocados[i].tamanho : 0);
+  }
+
+  std::vector<std::size_t> custos(m + 1);
+  for (std::size_t k = 0; k <= m; ++k) {
+    custos[k] = custo_prefixo[k] + custo_sufixo[k];
+  }
+
+  return custos;
+}
+
+// Escolhe o menor custo; em empate, usa o maior k.
+std::size_t escolher_divisao(const std::vector<std::size_t> &custos) {
+  std::size_t melhor = custos.size() - 1;
+  for (std::size_t k = custos.size() - 1; k-- > 0;) {
+    if (custos[k] < custos[melhor]) {
+      melhor = k;
+    }
+  }
+  return melhor;
+}
+
+// END: blocos no início. INIT: blocos no fim.
+// OPT: melhor divisão entre início e fim.
+std::expected<ResultadoDesfragmentacao, std::string>
+GerenciadorMemoria::defrag(Option opcao) {
+  if (estado_.tamanho_total == 0) {
+    return std::unexpected("Memória não inicializada. Use init primeiro.");
+  }
+
+  // Guarda os blocos alocados em ordem.
+  std::vector<BlocoMemoria> alocados;
+  for (const BlocoMemoria &bloco : estado_.blocos) {
+    if (bloco.esta_alocado) {
+      alocados.emplace_back(bloco);
+    }
+  }
+
+  const std::size_t m = alocados.size();
+  const std::size_t memoria_livre = stats().memoria_livre;
+  const PosicoesExtremas posicoes = calcular_posicoes(alocados, memoria_livre);
+
+  std::size_t k;
+  switch (opcao) {
+  case Option::INIT:
+    k = 0;
+    break;
+  case Option::END:
+    k = m;
+    break;
+  case Option::OPT:
+    k = escolher_divisao(custos_por_divisao(alocados, posicoes));
+    break;
+  }
+
+  ResultadoDesfragmentacao resultado;
+
+  // Monta a memória reorganizada.
+  std::vector<BlocoMemoria> novos_blocos;
+  novos_blocos.reserve(m + 1);
+
+  for (std::size_t i = 0; i < m; ++i) {
+    if (i == k && memoria_livre > 0) {
+      novos_blocos.emplace_back(BlocoMemoria{.id = 0,
+                                          .inicio = posicoes.colado_inicio[i],
+                                          .tamanho = memoria_livre,
+                                          .esta_alocado = false});
+    }
+
+    BlocoMemoria bloco = alocados[i];
+    const std::size_t destino =
+        i < k ? posicoes.colado_inicio[i] : posicoes.colado_fim[i];
+
+    if (destino != bloco.inicio) {
+      ++resultado.blocos_movidos;
+      resultado.memoria_deslocada += bloco.tamanho;
+      resultado.ids_movidos.emplace_back(bloco.id);
+      bloco.inicio = destino;
+    }
+
+    novos_blocos.emplace_back(bloco);
+  }
+
+  // No END, o buraco fica no fim.
+  if (k == m && memoria_livre > 0) {
+    novos_blocos.emplace_back(
+        BlocoMemoria{.id = 0,
+                     .inicio = estado_.tamanho_total - memoria_livre,
+                     .tamanho = memoria_livre,
+                     .esta_alocado = false});
+  }
+
+  estado_.blocos = std::move(novos_blocos);
+
+  // O ponteiro do Next Fit volta para o início.
+  estado_.ponteiro_next_fit = 0;
 
   return resultado;
 }
