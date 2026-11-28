@@ -138,6 +138,19 @@ GerenciadorMemoria::defrag(Option opcao) {
     return std::unexpected("Memória não inicializada. Use init primeiro.");
   }
 
+  auto opcao_valida = [](Option opcao) {
+    switch (opcao) {
+    case Option::INIT:
+    case Option::END:
+    case Option::OPT:
+      return true;
+    }
+    return false;
+  };
+
+  if (!opcao_valida(opcao)) {
+    return std::unexpected("Opção de desfragmentação desconhecida.");
+  }
 
   PlanoDesfragmentacao plano = planejar_desfragmentacao(estado_, opcao);
 
