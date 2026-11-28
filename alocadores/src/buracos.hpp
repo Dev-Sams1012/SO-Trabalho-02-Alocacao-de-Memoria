@@ -6,12 +6,13 @@
 #include <cstddef>
 #include <vector>
 
-#include "estado_memoria.hpp"
+#include "modelos/estado_memoria.hpp"
 
 // Índices, em estado.blocos, de todos os buracos, em ordem crescente de
 // endereço. Como o vetor de blocos já é mantido ordenado por endereço, basta
 // percorrê-lo uma vez.
-inline std::vector<std::size_t> indices_dos_buracos(const EstadoMemoria& estado) {
+inline std::vector<std::size_t>
+indices_dos_buracos(const EstadoMemoria &estado) {
   std::vector<std::size_t> buracos;
   for (std::size_t i = 0; i < estado.blocos.size(); ++i) {
     if (!estado.blocos[i].esta_alocado) {
@@ -22,6 +23,6 @@ inline std::vector<std::size_t> indices_dos_buracos(const EstadoMemoria& estado)
 }
 
 // Um pedido de `tamanho` bytes cabe no bloco (buraco)?
-inline bool cabe(const BlocoMemoria& buraco, std::size_t tamanho) {
+inline bool cabe(const BlocoMemoria &buraco, std::size_t tamanho) {
   return buraco.tamanho >= tamanho;
 }
