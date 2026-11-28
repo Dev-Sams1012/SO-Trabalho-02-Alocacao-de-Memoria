@@ -2,9 +2,12 @@
 
 #include <fstream>
 #include <string_view>
+#include <system_error>
 #include <variant>
 
 #include "interpretador.hpp"
+
+namespace {
 
 // Alguns editores do Windows gravam UTF-8 com BOM (3 bytes invisíveis no
 // começo do arquivo). Sem remover, a primeira linha viraria "\xEF\xBB\xBFinit"
@@ -16,8 +19,19 @@ void remover_bom(std::string &linha) {
   }
 }
 
+} // namespace
+
 std::expected<std::vector<PassoRoteiro>, std::string>
 carregar_roteiro(const std::filesystem::path &caminho) {
+  // no Linux, abrir uma PASTA com ifstream funciona; só a leitura falha.
+  // por isso a checagem explícita de arquivo regular.
+  std::error_code erro;
+  if (std::filesystem::exists(caminho, erro) &&
+      !std::filesystem::is_regular_file(caminho, erro)) {
+    return std::unexpected("Erro: '" + caminho.string() +
+                           "' não é um arquivo de roteiro válido");
+  }
+
   std::ifstream arquivo(caminho);
   if (!arquivo) {
     return std::unexpected("Erro: não foi possível abrir o roteiro '" +
@@ -50,6 +64,14 @@ carregar_roteiro(const std::filesystem::path &caminho) {
 
     passos.push_back(
         PassoRoteiro{*comando, std::string(aparar(linha)), numero});
+  }
+
+  // O laço termina normalmente no fim do arquivo (eofbit). Já o badbit indica
+  // erro de leitura: o roteiro estaria incompleto, então não pode ser usado.
+  if (arquivo.bad()) {
+    return std::unexpected("Erro: falha de leitura no roteiro '" +
+                           caminho.string() + "' (linha " +
+                           std::to_string(numero + 1) + ")");
   }
 
   return passos;
