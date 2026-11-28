@@ -6,13 +6,13 @@
 #include <memory>
 #include <string>
 
-#include "estado_memoria.hpp"
-#include "estatisticas_memoria.hpp"
-#include "fit_alg.hpp"
 #include "i_estrategia_alocacao.hpp"
-#include "option.hpp"
-#include "resultado_alocacao.hpp"
-#include "resultado_desfragmentacao.hpp"
+#include "modelos/estado_memoria.hpp"
+#include "modelos/fit_alg.hpp"
+#include "modelos/option.hpp"
+#include "resultados/estatisticas_memoria.hpp"
+#include "resultados/resultado_alocacao.hpp"
+#include "resultados/resultado_desfragmentacao.hpp"
 
 // Única classe que modifica o EstadoMemoria.
 class GerenciadorMemoria {
@@ -40,9 +40,9 @@ public:
 
   std::string show() const;
 
-  const EstadoMemoria& estado() const;
+  const EstadoMemoria &estado() const;
 
-  void restaurar(const EstadoMemoria& estado);
+  void restaurar(const EstadoMemoria &estado);
 
 private:
   EstadoMemoria estado_;

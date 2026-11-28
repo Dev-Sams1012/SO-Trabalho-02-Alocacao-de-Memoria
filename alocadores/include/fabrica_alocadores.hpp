@@ -2,8 +2,8 @@
 
 #include <memory>
 
-#include "fit_alg.hpp"
 #include "i_estrategia_alocacao.hpp"
+#include "modelos/fit_alg.hpp"
 
 // Padrão Factory: transforma o FitAlg lido do comando (first/best/worst/next)
 // na estratégia correspondente. Quem usa recebe apenas a interface.

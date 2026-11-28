@@ -4,7 +4,7 @@
 #include <optional>
 #include <vector>
 
-#include "estado_memoria.hpp"
+#include "modelos/estado_memoria.hpp"
 
 // Resultado de uma busca por buraco, feita por uma estratégia.
 struct ResultadoBusca {
@@ -26,6 +26,6 @@ public:
   virtual ~IEstrategiaAlocacao() = default;
 
   // Somente lê o estado: nunca altera blocos, ids nem o ponteiro do Next Fit.
-  virtual ResultadoBusca buscar(const EstadoMemoria& estado,
+  virtual ResultadoBusca buscar(const EstadoMemoria &estado,
                                 std::size_t tamanho) const = 0;
 };

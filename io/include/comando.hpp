@@ -3,8 +3,8 @@
 #include <cstddef>
 #include <variant>
 
-#include "fit_alg.hpp"
-#include "option.hpp"
+#include "modelos/fit_alg.hpp"
+#include "modelos/option.hpp"
 
 // Representação TIPADA dos comandos do simulador. O módulo io converte texto
 // nestas structs; quem executa (CLI, simulação) trabalha só com elas e nunca
