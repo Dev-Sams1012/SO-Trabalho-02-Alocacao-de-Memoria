@@ -16,3 +16,10 @@ add_subdirectory(core)
 add_subdirectory(alocadores)
 add_subdirectory(io)
 add_subdirectory(simulacao)
+
+# A TUI depende do FTXUI; desligue para compilar só as bibliotecas/CLI.
+option(BUILD_TUI "Compila a interface de terminal (FTXUI)" ON)
+
+if(BUILD_TUI)
+  add_subdirectory(app)
+endif()
