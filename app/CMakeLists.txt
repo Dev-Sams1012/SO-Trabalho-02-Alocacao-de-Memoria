@@ -23,11 +23,11 @@ add_library(visualizacao STATIC
   src/controlador_simulacao.cpp
   src/destaques.cpp
   src/intervalo.cpp
-  src/mapa_memoria.cpp
+  src/components/mapa_memoria.cpp
   src/paleta.cpp
-  src/painel_estatisticas.cpp
-  src/tabela_blocos.cpp
-  src/tela_principal.cpp
+  src/components/painel_estatisticas.cpp
+  src/components/tabela_blocos.cpp
+  src/components/tela_principal.cpp
 )
 
 target_include_directories(visualizacao PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -37,6 +37,6 @@ target_link_libraries(visualizacao
   PRIVATE ftxui::screen
 )
 
-add_executable(simulador_tui src/main.cpp src/controles_tui.cpp)
+add_executable(simulador_tui src/main.cpp src/components/controles_tui.cpp)
 
 target_link_libraries(simulador_tui PRIVATE visualizacao io ftxui::component)

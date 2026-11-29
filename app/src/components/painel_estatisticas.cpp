@@ -1,4 +1,4 @@
-#include "painel_estatisticas.hpp"
+#include "components/painel_estatisticas.hpp"
 
 #include <cstddef>
 #include <format>

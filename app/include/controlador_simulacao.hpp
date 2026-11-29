@@ -7,7 +7,7 @@
 #include <string_view>
 
 #include "simulacao.hpp"
-#include "tela_principal.hpp"
+#include "components/tela_principal.hpp"
 
 // Regras dos controles da simulação visual, SEM nenhuma dependência do FTXUI:
 // reprodução automática, intervalo, pausa por ação manual e carga de roteiro.

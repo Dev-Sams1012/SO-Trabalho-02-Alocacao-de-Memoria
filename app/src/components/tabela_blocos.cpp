@@ -1,4 +1,4 @@
-#include "tabela_blocos.hpp"
+#include "components/tabela_blocos.hpp"
 
 #include <format>
 #include <string>

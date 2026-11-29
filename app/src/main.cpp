@@ -7,7 +7,7 @@
 #include <ftxui/component/screen_interactive.hpp>
 
 #include "controlador_simulacao.hpp"
-#include "controles_tui.hpp"
+#include "components/controles_tui.hpp"
 
 int main(int argc, char *argv[]) {
   if (argc > 2) {
