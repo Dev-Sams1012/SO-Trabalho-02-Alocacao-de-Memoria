@@ -17,23 +17,29 @@ bool Simulacao::avancar() {
 
   // snapshot ANTES de executar: é o que voltar() vai restaurar
   EstadoMemoria anterior = gerenciador_.estado();
-  ResultadoExecucao resultado = executar_comando(gerenciador_, passo.comando);
 
-  // o gerenciador já não altera nada quando falha; restaurar aqui é só uma
-  // garantia extra de que um passo com erro nunca muda a memória
-  if (!resultado.sucesso)
-    gerenciador_.restaurar(anterior);
+  // executa numa cópia e só atualiza o gerenciador depois de registrar o
+  // passo, assim uma exceção no meio nunca deixa memória e histórico
+  // dessincronizados; um passo com erro nunca muda a memória
+  GerenciadorMemoria proximo = gerenciador_;
+  ResultadoExecucao resultado = executar_comando(proximo, passo.comando);
+  const bool sucesso = resultado.sucesso;
 
   historico_.registrar(std::move(anterior), std::move(resultado));
+  if (sucesso)
+    gerenciador_ = std::move(proximo);
   return true;
 }
 
 bool Simulacao::voltar() {
-  auto registro = historico_.desfazer();
+  const RegistroPasso *registro = historico_.ultimo();
   if (!registro)
     return false;
 
+  // restaura antes de remover o registro: se a restauração falhar, o passo
+  // continua no histórico e pode ser desfeito de novo
   gerenciador_.restaurar(registro->estado_anterior);
+  historico_.desfazer();
   return true;
 }
 
