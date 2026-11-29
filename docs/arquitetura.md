@@ -6,21 +6,30 @@ compilar e executar, veja o [README](../README.md).
 
 ## Visão geral
 
-O projeto é escrito em C++23 e dividido em bibliotecas estáticas do CMake, uma
-por pasta. As dependências vão sempre "para dentro": as interfaces (CLI e TUI)
-conhecem a simulação, que conhece o core, mas o core não conhece nenhuma delas.
+O projeto é escrito em C++23 e organizado em módulos. Cada seta aponta de
+quem usa para o módulo usado diretamente no código. O diagrama mostra as
+dependências internas do projeto.
 
-```text
-        cli ───────┐          app (TUI, FTXUI)
-                   │              │
-                   ▼              ▼
-                 simulacao ◄──────┘
-               ┌─────┼──────────┐
-               ▼     ▼          ▼
-              io   alocadores   │
-               │     │          │
-               └─────┴──► core ◄┘
+```mermaid
+graph TD
+    cli[CLI] --> io
+    cli --> simulacao
+    cli --> alocadores
+    cli --> core
+    app[TUI] --> io
+    app --> simulacao
+    app --> core
+    simulacao --> io
+    simulacao --> alocadores
+    simulacao --> core
+    io --> core
+    alocadores --> core
 ```
+
+A CLI usa `io` para interpretar cada linha e chama o executor compartilhado de
+`simulacao`. A TUI usa `io` para carregar o roteiro e `Simulacao` para executar
+os passos. O `core` aplica as regras de memória e depende da interface de
+estratégias definida no próprio módulo.
 
 | Módulo | Responsabilidade | Não faz |
 |---|---|---|
