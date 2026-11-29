@@ -1,4 +1,4 @@
-#include "controles_tui.hpp"
+#include "components/controles_tui.hpp"
 
 #include <memory>
 #include <string>
@@ -8,7 +8,7 @@
 #include <ftxui/screen/terminal.hpp>
 
 #include "intervalo.hpp"
-#include "tela_principal.hpp"
+#include "components/tela_principal.hpp"
 
 using namespace ftxui;
 

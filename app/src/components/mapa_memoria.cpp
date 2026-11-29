@@ -1,4 +1,4 @@
-#include "mapa_memoria.hpp"
+#include "components/mapa_memoria.hpp"
 
 #include <algorithm>
 #include <cmath>

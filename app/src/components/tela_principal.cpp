@@ -1,4 +1,4 @@
-#include "tela_principal.hpp"
+#include "components/tela_principal.hpp"
 
 #include <algorithm>
 #include <format>
@@ -7,11 +7,11 @@
 
 #include "destaques.hpp"
 #include "gerenciador_memoria.hpp"
-#include "mapa_memoria.hpp"
-#include "painel_estatisticas.hpp"
+#include "components/mapa_memoria.hpp"
+#include "components/painel_estatisticas.hpp"
 #include "resultado_execucao.hpp"
 #include "roteiro.hpp"
-#include "tabela_blocos.hpp"
+#include "components/tabela_blocos.hpp"
 
 using namespace ftxui;
 
