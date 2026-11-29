@@ -123,10 +123,12 @@ int coluna_do_endereco(const QuadroMemoria &quadro, const Geometria &geometria,
   for (std::size_t i = 0; i < quadro.blocos.size(); ++i) {
     const BlocoMemoria &bloco = quadro.blocos[i].bloco;
     if (endereco < bloco.inicio + bloco.tamanho) {
-      const std::size_t deslocamento = endereco - bloco.inicio;
-      return geometria.colunas_inicio[i] +
-             static_cast<int>(deslocamento * geometria.larguras[i] /
-                              bloco.tamanho);
+      const long double fracao =
+          static_cast<long double>(endereco - bloco.inicio) / bloco.tamanho;
+      const int deslocamento =
+          static_cast<int>(fracao * geometria.larguras[i]);
+      return std::min(geometria.largura - 1,
+                      geometria.colunas_inicio[i] + deslocamento);
     }
   }
   // ponteiro no fim da memória: marca a última coluna
@@ -202,15 +204,18 @@ std::optional<Linha> linha_ordem_exame(const QuadroMemoria &quadro,
     if (!visual.ordem_exame || geometria.larguras[i] == 0)
       continue;
 
-    algum = true;
     const int largura = geometria.larguras[i];
     const std::string completo = std::format("{}º", *visual.ordem_exame);
     const std::string texto = largura_texto(completo) <= largura
                                   ? completo
                                   : std::to_string(*visual.ordem_exame);
+    const int largura_rotulo = largura_texto(texto);
+    if (largura_rotulo > largura)
+      continue;
 
+    algum = true;
     const int coluna =
-        geometria.colunas_inicio[i] + (largura - largura_texto(texto)) / 2;
+        geometria.colunas_inicio[i] + (largura - largura_rotulo) / 2;
     escrever(linha, coluna, texto, cor_do_destaque(visual.destaque), true);
   }
 
