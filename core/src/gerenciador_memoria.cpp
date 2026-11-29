@@ -159,7 +159,7 @@ GerenciadorMemoria::defrag(Option opcao) {
   // regra do enunciado: após o defrag o ponteiro do Next Fit volta a 0
   estado_.ponteiro_next_fit = 0;
 
-  return plano.resultado;
+  return std::move(plano.resultado);
 }
 
 EstatisticasMemoria GerenciadorMemoria::stats() const {
