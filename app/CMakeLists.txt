@@ -20,7 +20,9 @@ if(NOT ftxui_FOUND)
 endif()
 
 add_library(visualizacao STATIC
+  src/controlador_simulacao.cpp
   src/destaques.cpp
+  src/intervalo.cpp
   src/mapa_memoria.cpp
   src/paleta.cpp
   src/painel_estatisticas.cpp
@@ -35,6 +37,6 @@ target_link_libraries(visualizacao
   PRIVATE ftxui::screen
 )
 
-add_executable(simulador_tui src/main.cpp)
+add_executable(simulador_tui src/main.cpp src/controles_tui.cpp)
 
 target_link_libraries(simulador_tui PRIVATE visualizacao io ftxui::component)
