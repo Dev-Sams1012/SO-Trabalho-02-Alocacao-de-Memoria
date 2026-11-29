@@ -156,11 +156,15 @@ struct Visitante {
     return ResultadoExecucao{
         .sucesso = true,
         .mensagem = std::format(
-            "memória ocupada: {} bytes | memória livre: {} bytes | "
-            "buracos: {} | maior buraco: {} bytes | uso: {:.2f}%",
-            estatisticas.memoria_ocupada, estatisticas.memoria_livre,
-            estatisticas.quantidade_buracos, estatisticas.maior_buraco,
-            estatisticas.percentual_uso),
+            "== Estatísticas ==\n"
+            "Tamanho total: {} bytes\n"
+            "Ocupado: {} bytes | Livre: {} bytes\n"
+            "Buracos (fragmentação externa): {}\n"
+            "Maior buraco livre: {} bytes\n"
+            "Uso efetivo: {:.2f}%",
+            gerenciador.estado().tamanho_total, estatisticas.memoria_ocupada,
+            estatisticas.memoria_livre, estatisticas.quantidade_buracos,
+            estatisticas.maior_buraco, estatisticas.percentual_uso),
         .detalhes = estatisticas};
   }
 };
